@@ -2,6 +2,7 @@
 'use strict';
 const KEY='fixedExpenseIncome_v1';
 const $=id=>document.getElementById(id);
+const motion=window.fixedInteractions;
 const today=new Date();
 const currentMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const monthNow=currentMonth();
@@ -21,27 +22,29 @@ function totals(m){const recurring=data.recurring.filter(r=>activeInMonth(r,m));
 function labelMonth(m){const a=m.split('-');return a[0]+'년 '+Number(a[1])+'월'}
 function paint(){
  const homeHidden=localStorage.getItem('fixedExpenseApp_hideTotal')==='true';
- const homeFmt=n=>homeHidden?'••••••원':fmt(n);
  const t=totals(selected);
  $('incomeMonth').value=selected;
- $('incomeExpected').textContent=fmt(t.expected);
- $('incomeActual').textContent=fmt(t.actual);
- $('incomeFixed').textContent=fmt(t.fixed);
- $('incomeBalance').textContent=fmt(t.expected-t.fixed);
+ motion.amount($('incomeExpected'),t.expected,fmt);
+ motion.amount($('incomeActual'),t.actual,fmt);
+ motion.amount($('incomeFixed'),t.fixed,fmt);
+ motion.amount($('incomeBalance'),t.expected-t.fixed,fmt);
  $('incomeRatio').textContent=t.expected>0?(t.fixed/t.expected*100).toFixed(1)+'%':'—';
  const percent=t.expected?Math.min(100,t.fixed/t.expected*100):0;
  $('incomeRatioBar').style.width=percent+'%';
  const recurring=t.recurring.map(r=>'<div class="income-row"><div><strong>'+clean(r.title)+'</strong><div class="income-muted">'+clean(r.bank)+' · 매월 '+r.day+'일 · '+(data.receipts[key(r,selected)]==='received'?'입금 완료':'입금 예정')+'</div></div><div class="income-row-right"><strong>'+fmt(r.amount)+'</strong><div class="income-buttons"><button type="button" data-receipt="'+clean(r.id)+'">'+(data.receipts[key(r,selected)]==='received'?'예정으로 변경':'입금 완료')+'</button><button type="button" data-edit-recurring="'+clean(r.id)+'">수정</button><button type="button" data-stop-recurring="'+clean(r.id)+'">중지</button></div></div></div>').join('');
- const extras=t.extras.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>'<div class="income-row"><div><strong>'+clean(e.title)+'</strong><div class="income-muted">'+clean(e.bank)+' · '+e.date+' · 입금 완료</div></div><div class="income-row-right"><strong>'+fmt(e.amount)+'</strong><div class="income-buttons"><button type="button" data-edit-extra="'+clean(e.id)+'">수정</button><button type="button" data-delete-extra="'+clean(e.id)+'">삭제</button></div></div></div>').join('');
+ const extras=t.extras.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>'<div class="income-row" data-row="'+clean(e.id)+'"><div><strong>'+clean(e.title)+'</strong><div class="income-muted">'+clean(e.bank)+' · '+e.date+' · 입금 완료</div></div><div class="income-row-right"><strong>'+fmt(e.amount)+'</strong><div class="income-buttons"><button type="button" data-edit-extra="'+clean(e.id)+'">수정</button><button type="button" data-delete-extra="'+clean(e.id)+'">삭제</button></div></div></div>').join('');
  $('incomeRecurringRows').innerHTML=recurring||'<p class="income-empty">이 달에 적용되는 고정 수입이 없습니다.</p>';
- $('incomeExtraRows').innerHTML=extras||'<p class="income-empty">이 달에 등록된 추가 수입이 없습니다.</p>';
+ const extraRows=$('incomeExtraRows');
+ const before=motion.positions(extraRows);
+ extraRows.innerHTML=extras||'<p class="income-empty">이 달에 등록된 추가 수입이 없습니다.</p>';
+ motion.moveRows(extraRows,before);
  // The homepage keeps the existing expense chart and adds a month-specific summary.
  $('incomeHomeMonth').textContent=labelMonth(monthNow);
  const h=totals(monthNow);
- $('incomeHomeExpected').textContent=homeFmt(h.expected);
- $('incomeHomeActual').textContent=homeFmt(h.actual);
- $('incomeHomeFixed').textContent=homeFmt(h.fixed);
- $('incomeHomeBalance').textContent=homeFmt(h.expected-h.fixed);
+ motion.amount($('incomeHomeExpected'),h.expected,fmt,homeHidden);
+ motion.amount($('incomeHomeActual'),h.actual,fmt,homeHidden);
+ motion.amount($('incomeHomeFixed'),h.fixed,fmt,homeHidden);
+ motion.amount($('incomeHomeBalance'),h.expected-h.fixed,fmt,homeHidden);
 }
 const incomeNameOptions=['월급','부업','상여금','용돈','배당금','이자','임대 수입','환급금','중고거래','기타'];
 const incomeBankOptions=['국민은행','신한은행','우리은행','하나은행','카카오뱅크','토스뱅크','농협은행','기업은행','케이뱅크','신한카드','현대카드'];
@@ -71,7 +74,7 @@ function openForm(type,id){
  // The name field starts in selection mode to avoid opening the keyboard over the choices.
 }
 function closeForm(){$('incomeModal').classList.add('hidden');edit=null;window.v2CloseLayer?.('income')}
-function closeChooser(){$('incomeTypeChooser').classList.add('hidden');window.v2CloseLayer?.('chooser')}
+function closeChooser(){$('incomeTypeChooser').inert=true;$('incomeTypeChooser').classList.add('hidden');window.v2CloseLayer?.('chooser')}
 function uid(){return (typeof crypto!=='undefined'&&crypto.randomUUID?.())||Date.now()+'-'+Math.random().toString(36).slice(2)}
 function saveForm(ev){
  ev.preventDefault();
@@ -118,7 +121,22 @@ function handleClick(ev){
  const extra=b.dataset.editExtra;
  if(extra){openForm('extra',extra);return}
  const del=b.dataset.deleteExtra;
- if(del&&confirm('이 추가 수입 내역을 삭제할까요?')){data.extras=data.extras.filter(x=>x.id!==del);persist();paint()}
+ if(del&&confirm('이 추가 수입 내역을 삭제할까요?')){
+  const prior=data.extras,index=prior.findIndex(x=>x.id===del);
+  if(index<0)return;
+  const item=prior[index],previousId=prior[index-1]?.id,nextId=prior[index+1]?.id;
+  data.extras=prior.filter(x=>x!==item);
+  if(!persist()){data.extras=prior;return;}
+  paint();
+  motion.offerUndo('추가 수입을 삭제했습니다.',()=>{
+   if(data.extras.some(x=>x.id===del))return true;
+   const current=data.extras;
+   data.extras=motion.restorePosition(current,item,nextId,previousId,index);
+   if(!persist()){data.extras=current;return false;}
+   paint();
+   return true;
+  },()=>[...$('incomeExtraRows').querySelectorAll('[data-delete-extra]')].find(button=>button.dataset.deleteExtra===del)?.focus());
+ }
 }
 function setup(){
  load();
@@ -126,7 +144,7 @@ function setup(){
  $('incomeMonth').value=selected;
  $('incomeMonth').addEventListener('change',ev=>{if(/^\d{4}-\d{2}$/.test(ev.target.value)){selected=ev.target.value;paint()}});
  $('incomeAddRecurring').onclick=()=>openForm('recurring');
- window.addEventListener('open-income-chooser',()=>{$('incomeTypeChooser').classList.remove('hidden');window.v2OpenLayer?.('chooser')});
+ window.addEventListener('open-income-chooser',()=>{$('incomeTypeChooser').inert=false;$('incomeTypeChooser').classList.remove('hidden');window.v2OpenLayer?.('chooser')});
  $('chooseRecurring').onclick=()=>{closeChooser();openForm('recurring')};
  $('chooseExtra').onclick=()=>{closeChooser();openForm('extra')};
  $('closeIncomeChooser').onclick=closeChooser;
@@ -140,7 +158,7 @@ function setup(){
  $('incomePanel').addEventListener('click',handleClick);
  window.addEventListener('fixed-expenses-changed',paint);
  window.addEventListener('fixed-money-visibility',paint);
- window.addEventListener('storage',ev=>{if(ev.key===KEY||ev.key==='fixedExpenseApp_v1'){load();paint()}});
+ window.addEventListener('storage',ev=>{if(ev.key===KEY||ev.key===null){motion.clearUndo();if(ev.newValue===null)data={recurring:[],extras:[],receipts:{}};load();paint()}else if(ev.key==='fixedExpenseApp_v1'){paint()}});
  paint();
 }
 window.incomeBackupPayload=()=>({incomeData:JSON.parse(JSON.stringify(data))});

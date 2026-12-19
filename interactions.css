@@ -1,0 +1,162 @@
+:root {
+  --interaction-ease: cubic-bezier(.2, .75, .25, 1);
+}
+button {
+  scale: 1;
+  transition: scale 170ms var(--interaction-ease);
+}
+button:not(:disabled):active { scale: .97; }
+.app-topbar .tabnav { position: relative; }
+.tab-indicator {
+  position: absolute;
+  left: 7.5px;
+  bottom: 11px;
+  width: calc((100% - 15px) / 5);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: translate 240ms var(--interaction-ease);
+}
+.tab-indicator::after {
+  content: '';
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: #93b4ff;
+}
+.menu-icon {
+  position: relative;
+  display: inline-block;
+  width: 12px;
+  height: 11px;
+  vertical-align: -1px;
+}
+.menu-icon i {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 100%;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 190ms var(--interaction-ease), opacity 150ms ease;
+}
+.menu-icon i:first-child { transform: translateY(-4px); }
+.menu-icon i:last-child { transform: translateY(4px); }
+[aria-expanded="true"] .menu-icon i:first-child { transform: rotate(45deg); }
+[aria-expanded="true"] .menu-icon i:nth-child(2) { opacity: 0; }
+[aria-expanded="true"] .menu-icon i:last-child { transform: rotate(-45deg); }
+.menu-dropdown {
+  transform-origin: top right;
+  transition: opacity 180ms var(--interaction-ease), transform 210ms var(--interaction-ease),
+    visibility 0s;
+}
+.menu-dropdown.hidden {
+  display: block !important;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-5px) scale(.97);
+  transition-delay: 0s, 0s, 210ms;
+}
+#incomeTypeChooser {
+  transition: opacity 190ms var(--interaction-ease), visibility 0s;
+}
+#incomeTypeChooser .income-choice-dialog {
+  transition: transform 220ms var(--interaction-ease);
+}
+#incomeTypeChooser.hidden {
+  display: grid !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s, 220ms;
+}
+#incomeTypeChooser.hidden .income-choice-dialog { transform: translateY(8px) scale(.98); }
+.exp-title-toggle {
+  display: block;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.exp-detail-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 220ms var(--interaction-ease), opacity 190ms ease;
+}
+.exp-detail-fold > div { min-height: 0; overflow: hidden; }
+[aria-expanded="false"] + .exp-detail-fold {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.expense-drag {
+  touch-action: none;
+  cursor: grab;
+  color: #52617b;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  min-width: 32px;
+  min-height: 44px;
+  padding: 0;
+}
+.expense.is-dragging { background: #edf3ff; }
+.expense.is-dragging .expense-drag { cursor: grabbing; }
+#undoNotice {
+  position: fixed;
+  z-index: 13;
+  bottom: calc(75px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 7px 10px 7px 14px;
+  border-radius: 12px;
+  color: #fff;
+  background: #17253d;
+  box-shadow: 0 4px 18px #10182733;
+  font-size: 13px;
+}
+#undoButton {
+  flex: none;
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 8px;
+  color: #172238;
+  background: #edf3ff;
+}
+.app { overflow-x: clip; }
+.total, .income-stat strong { font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .primary {
+    translate: var(--magnet-x, 0px) var(--magnet-y, 0px);
+    transition: translate 170ms var(--interaction-ease), scale 170ms var(--interaction-ease);
+  }
+  .card, .income-card, .income-home-card, .primary, .finance-link { position: relative; }
+  .card.motion-light::after, .income-card.motion-light::after, .income-home-card.motion-light::after,
+  .primary.motion-light::after, .finance-link.motion-light::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(80px circle at var(--light-x) var(--light-y), #729aff24, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, .tab-indicator, .menu-icon i, .menu-dropdown, .exp-detail-fold,
+  #incomeTypeChooser, #incomeTypeChooser .income-choice-dialog {
+    transition: none !important;
+  }
+  button:not(:disabled):active { scale: 1; }
+}

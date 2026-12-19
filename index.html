@@ -108,21 +108,17 @@
 .v2-picker-option .picker-circle{height:22px;width:22px;border:2px solid currentColor;border-radius:50%;flex:none}
 .v2-picker-option.active .picker-circle{border:6px solid #3568ec}
 .v2-picker-option:last-child{border-bottom:0}
-.tab-panel.slide-from-right{animation:tabFromRight .2s ease-out}
-.tab-panel.slide-from-left{animation:tabFromLeft .2s ease-out}
-@keyframes tabFromRight{from{opacity:.5;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
-@keyframes tabFromLeft{from{opacity:.5;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.tab-panel.slide-from-right,.tab-panel.slide-from-left{animation:none}}
 </style>
 <link rel="stylesheet" href="./income.css"/>
+<link rel="stylesheet" href="./interactions.css"/>
 <script src="./push-config.js"></script>
 </head>
 <body>
 <div class="app">
 <div class="app-topbar">
 <div class="app-toprow"><strong class="top-brand">내 고정지출</strong><div class="menu-anchor">
-<button id="menuToggle" class="menu-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuDropdown">☰ 메뉴</button>
-<div id="menuDropdown" class="menu-dropdown hidden" role="group" aria-label="앱 메뉴">
+<button id="menuToggle" class="menu-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuDropdown"><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span> 메뉴</button>
+<div id="menuDropdown" class="menu-dropdown hidden" inert role="group" aria-label="앱 메뉴">
 <div class="menu-title">화면 이동</div>
 <button type="button" class="menu-action" data-menu-tab="home">⌂ <span>홈</span></button>
 <button type="button" class="menu-action" data-menu-tab="income">▣ <span>수입</span></button>
@@ -139,6 +135,7 @@
 <button class="tab" role="tab" aria-selected="false" aria-controls="tab-bank" id="tabbtn-bank" data-tab="bank">은행별</button>
 <button class="tab" role="tab" aria-selected="false" aria-controls="tab-purpose" id="tabbtn-purpose" data-tab="purpose">목적별</button>
 <button class="tab" role="tab" aria-selected="false" aria-controls="tab-list" id="tabbtn-list" data-tab="list">전체 목록</button>
+<span class="tab-indicator" aria-hidden="true"></span>
 </nav></div>
 <div class="update-banner hidden" id="updateBanner" role="status"><span id="updateMessage">새 버전이 있습니다.</span><button type="button" id="applyUpdate">업데이트</button></div>
 <div id="tab-home" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-home">
@@ -173,15 +170,16 @@
 <section><div class="heading"><h2>은행별 지출 목록</h2><select id="bankSortSelect" class="sort-select" aria-label="은행별 목록 정렬"><option value="dayAsc">결제일순</option><option value="dayDesc">결제일 역순</option><option value="amountDesc">고액순</option><option value="amountAsc">저액순</option></select></div><div class="filter" id="bankFilters"></div><div class="card" id="bankExpenses"></div></section></main></div>
 <div id="tab-purpose" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabbtn-purpose"><main><section><div class="heading"><h2>목적별 지출</h2><span class="mini">월 기준</span></div><div class="card"><div id="purposeChart" class="bank-chart"></div><div class="stack" id="purposes"></div></div></section>
 <section><div class="heading"><h2>목적별 지출 목록</h2><select id="purposeSortSelect" class="sort-select" aria-label="목적별 목록 정렬"><option value="dayAsc">결제일순</option><option value="dayDesc">결제일 역순</option><option value="amountDesc">고액순</option><option value="amountAsc">저액순</option></select></div><div class="filter" id="purposeFilters"></div><div class="card" id="purposeExpenses"></div></section></main></div>
-<div id="tab-list" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabbtn-list"><main><section><div class="heading"><h2>전체 고정지출 목록</h2><select id="sortSelect" class="sort-select" aria-label="전체 목록 정렬"><option value="dayAsc">결제일순</option><option value="dayDesc">결제일 역순</option><option value="amountDesc">고액순</option><option value="amountAsc">저액순</option></select></div><div class="filter" id="filters"></div><div class="card" id="expenses"></div></section></main></div>
+<div id="tab-list" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabbtn-list"><main><section><div class="heading"><h2>전체 고정지출 목록</h2><select id="sortSelect" class="sort-select" aria-label="전체 목록 정렬"><option value="manual">직접 정렬</option><option value="dayAsc">결제일순</option><option value="dayDesc">결제일 역순</option><option value="amountDesc">고액순</option><option value="amountAsc">저액순</option></select></div><div class="filter" id="filters"></div><div class="card" id="expenses"></div></section></main></div>
 </div>
 <div class="bottom"><div class="bottom-inner">
 <div class="bottom-add-actions"><button class="primary" id="addBtn" type="button">＋ 고정지출</button><button class="primary income-add-primary" id="addIncomeBtn" type="button">＋ 수입 추가</button></div>
 <div class="legacy-actions hidden" aria-hidden="true"><button class="secondary" id="exportBtn" type="button">↓ 백업 저장</button><button class="secondary" id="importBtn" type="button">↑ 백업 불러오기</button><button class="secondary" id="shareBtn" type="button" aria-label="총 고정지출 금액 공유">↗ 금액 공유</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"/></div>
 </div></div>
+<div id="undoNotice" class="hidden"><span id="undoMessage" role="status"></span><button id="undoButton" type="button">삭제 취소</button></div>
 <dialog id="exitConfirm" class="exit-confirm" aria-labelledby="exitTitle" aria-describedby="exitDescription"><div class="exit-dialog"><h2 id="exitTitle">앱 종료</h2><p id="exitDescription">앱을 종료하시겠습니까?</p><div class="exit-actions"><button id="exitCancel" type="button">취소</button><button id="exitAccept" type="button">확인</button></div></div></dialog>
 <div id="v2Picker" class="v2-picker hidden" role="presentation"><div class="v2-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="v2PickerTitle"><div class="v2-picker-top"><h2 id="v2PickerTitle">항목 선택</h2><button type="button" id="v2PickerClose" aria-label="선택 닫기">✕</button></div><div id="v2PickerList" class="v2-picker-list"></div></div></div>
-<div id="incomeTypeChooser" class="income-modal hidden"><div class="income-dialog income-choice-dialog" role="dialog" aria-modal="true" aria-labelledby="incomeChooserTitle"><h2 id="incomeChooserTitle">수입 종류 선택</h2><p class="income-note">매월 반복되는 수입인지, 이번에만 발생한 수입인지 선택하세요.</p><div class="income-actions"><button type="button" id="chooseRecurring">고정 수입</button><button type="button" id="chooseExtra">추가 수입</button></div><button type="button" id="closeIncomeChooser" class="secondary">취소</button></div></div>
+<div id="incomeTypeChooser" class="income-modal hidden" inert><div class="income-dialog income-choice-dialog" role="dialog" aria-modal="true" aria-labelledby="incomeChooserTitle"><h2 id="incomeChooserTitle">수입 종류 선택</h2><p class="income-note">매월 반복되는 수입인지, 이번에만 발생한 수입인지 선택하세요.</p><div class="income-actions"><button type="button" id="chooseRecurring">고정 수입</button><button type="button" id="chooseExtra">추가 수입</button></div><button type="button" id="closeIncomeChooser" class="secondary">취소</button></div></div>
 <div id="incomeModal" class="income-modal hidden"><div class="income-dialog" role="dialog" aria-modal="true" aria-labelledby="incomeFormTitle">
 <h2 id="incomeFormTitle">수입 등록</h2>
 <form id="incomeForm" class="income-form">
@@ -194,13 +192,19 @@
 <div class="income-dialog-actions"><button type="button" id="incomeCancel">취소</button><button type="submit">저장</button></div></form>
 <button type="button" id="incomeClose" aria-label="닫기" style="margin-top:10px;background:none;border:0;color:#63728a">창 닫기</button></div></div>
 <div class="overlay" id="overlay" role="presentation"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="row"><h2 id="formTitle">고정지출 추가</h2><button type="button" class="iconbtn" id="closeBtn" aria-label="닫기">✕</button></div><form id="expenseForm" class="formgrid"><label class="field">지출 이름<input id="title" required maxlength="60" placeholder="예: 넷플릭스, 휴대폰 요금"/></label><label class="field">은행/카드<input id="bank" required maxlength="40" readonly placeholder="예: 국민은행, 신한카드"/><datalist id="bankOptions"><option value="국민은행"><option value="신한은행"><option value="우리은행"><option value="하나은행"><option value="카카오뱅크"><option value="토스뱅크"><option value="농협은행"><option value="신한카드"><option value="현대카드"><option value="삼성카드"></datalist></label><label class="field">사용 목적<button class="picker-trigger" type="button" id="purposePickerBtn">주거 <span aria-hidden="true">⌄</span></button><select id="purpose" required class="hidden"><option value="주거">주거</option><option value="통신">통신</option><option value="구독">구독</option><option value="보험">보험</option><option value="교통">교통</option><option value="저축">저축</option><option value="대출">대출</option><option value="교육">교육</option><option value="생활">생활</option><option value="여가">여가</option><option value="기타">기타</option></select></label><label class="field">지출 금액 (원)<input id="amount" inputmode="numeric" type="number" min="1" step="1" required placeholder="예: 15000"/></label><label class="field">매월 결제일 (1~31일)<input id="day" inputmode="numeric" type="number" min="1" max="31" required value="1"/></label><label class="toggle"><input id="active" type="checkbox" checked/> 현재 지출 중 (월 합계에 포함)</label><div class="note">29~31일로 설정한 경우 해당 날짜가 없는 달에는 마지막 날 결제하는 것으로 표시됩니다.</div><div class="buttons"><button type="button" class="secondary" id="cancelBtn">취소</button><button type="submit" class="primary">저장</button></div></form></div></div>
+<script src="./interactions.js"></script>
 <script>
 (()=>{'use strict';
 const KEY='fixedExpenseApp_v1',APP_VERSION='2.0.2',HIDE_KEY='fixedExpenseApp_hideTotal';
+const MANUAL_SORT_KEY='fixedExpenseApp_manualSort';
 const $=id=>document.getElementById(id);
 let expenses=[],editing=null,hiddenTotal=localStorage.getItem(HIDE_KEY)==='true';
+const motion=window.fixedInteractions;
+const TAB_ORDER=['home','income','bank','purpose','list'];
+const collapsedExpenses=new Set();
 let tab='home';let filter='전체',bankFilter='전체',purposeFilter='전체';
-let sortBy='dayAsc',bankSort='dayAsc',purposeSort='dayAsc';
+let sortBy=localStorage.getItem(MANUAL_SORT_KEY)==='true'?'manual':'dayAsc',bankSort='dayAsc',purposeSort='dayAsc';
+$('sortSelect').value=sortBy;
 const v2HiddenAmount=()=>hiddenTotal?'••••••원':null;
 const fmt=n=>Number(n).toLocaleString('ko-KR')+'원';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -214,9 +218,16 @@ let end=0;const parts=list.map(([,amt],i)=>{const start=end;end+=100*amt/total;r
 const label=key==='bank'?'은행별':'목적별';el.innerHTML=`<div class="donut" role="img" aria-label="${label} 지출 비중 그래프" style="background:conic-gradient(${parts.join(',')})"><div class="donut-center">${label} 지출<strong>${(hiddenTotal&&id.startsWith("home"))?"••••••원":fmt(total)}</strong></div></div>`}
 function drawGroups(id,key){const list=group(key),total=list.reduce((s,x)=>s+x[1],0);$(id).innerHTML=list.length?list.map(([name,value],i)=>`<div class="baritem"><div class="barinfo"><strong>${esc(name)}</strong><strong>${(hiddenTotal&&id.startsWith("home"))?"••••••원":fmt(value)}</strong></div><div class="bar"><div style="width:${total?100*value/total:0}%;background:${colors[i%colors.length]}"></div></div></div>`).join(''):'<div class="empty">등록된 고정지출이 없습니다.</div>'}
 function chips(id,values,current){$(id).innerHTML=values.map(x=>`<button class="chip ${current===x?'active':''}" data-filter="${esc(x)}" type="button">${esc(x)}</button>`).join('')}
-function sortedRows(rows,sort){return rows.sort((a,b)=>sort==='amountDesc'?(b.amount-a.amount||a.day-b.day):sort==='amountAsc'?(a.amount-b.amount||a.day-b.day):sort==='dayDesc'?(b.day-a.day||b.amount-a.amount):(a.day-b.day||b.amount-a.amount))}
-function drawList(id,rows,sort){rows=sortedRows(rows,sort);$(id).innerHTML=rows.length?rows.map(x=>`<div class="expense"><div class="bubble">${({'주거':'⌂','통신':'☎','구독':'▶','보험':'✚','교통':'↗','저축':'▣','대출':'₩','교육':'✎','생활':'▤','여가':'♫','기타':'•'})[x.purpose]||'•'}</div><div class="exp-body"><div class="exp-title">${esc(x.title)}${x.active?'':' <span class="mini">(중지)</span>'}</div><div class="exp-detail">${esc(x.bank)} · ${esc(x.purpose)} · 매월 ${x.day}일</div></div><div class="exp-amount">${fmt(x.amount)}<div><button class="iconbtn" aria-label="${esc(x.title)} 수정" data-edit="${esc(x.id)}" type="button">✎</button><button class="iconbtn" aria-label="${esc(x.title)} 삭제" data-delete="${esc(x.id)}" type="button">×</button></div></div></div>`).join(''):'<div class="empty">표시할 항목이 없습니다.<br>아래 버튼으로 고정지출을 추가하세요.</div>'}
-function render(){window.dispatchEvent(new Event("fixed-expenses-changed"));const active=expenses.filter(x=>x.active),total=active.reduce((s,x)=>s+x.amount,0);$('grandTotal').textContent=hiddenTotal?'••••••원':fmt(total);$('toggleTotal').textContent=hiddenTotal?'금액 보기':'금액 숨기기';$('toggleTotal').setAttribute('aria-pressed',String(hiddenTotal));window.dispatchEvent(new CustomEvent('fixed-money-visibility',{detail:{hidden:hiddenTotal}}));$('totalCount').textContent=`지출 중 ${active.length}개 · 일시 중지 ${expenses.length-active.length}개`;
+function sortedRows(rows,sort){if(sort==='manual')return rows;return rows.sort((a,b)=>sort==='amountDesc'?(b.amount-a.amount||a.day-b.day):sort==='amountAsc'?(a.amount-b.amount||a.day-b.day):sort==='dayDesc'?(b.day-a.day||b.amount-a.amount):(a.day-b.day||b.amount-a.amount))}
+function drawList(id,rows,sort){
+const list=$(id);
+const before=motion.positions(list);
+rows=sortedRows(rows,sort);
+const dragEnabled=id==='expenses'&&sort==='manual'&&filter==='전체';
+list.innerHTML=rows.length?rows.map(x=>`<div class="expense" data-row="${esc(x.id)}">${dragEnabled?'<button class="expense-drag" type="button" aria-label="순서 변경, 위 또는 아래 방향키 사용">⠿</button>':''}<div class="bubble">${({'주거':'⌂','통신':'☎','구독':'▶','보험':'✚','교통':'↗','저축':'▣','대출':'₩','교육':'✎','생활':'▤','여가':'♫','기타':'•'})[x.purpose]||'•'}</div><div class="exp-body"><button type="button" class="exp-title exp-title-toggle" aria-expanded="${!collapsedExpenses.has(x.id)}">${esc(x.title)}${x.active?'':' <span class="mini">(중지)</span>'}</button><div class="exp-detail-fold"${collapsedExpenses.has(x.id)?' inert':''}><div><div class="exp-detail">${esc(x.bank)} · ${esc(x.purpose)} · 매월 ${x.day}일</div></div></div></div><div class="exp-amount">${fmt(x.amount)}<div><button class="iconbtn" aria-label="${esc(x.title)} 수정" data-edit="${esc(x.id)}" type="button">✎</button><button class="iconbtn" aria-label="${esc(x.title)} 삭제" data-delete="${esc(x.id)}" type="button">×</button></div></div></div>`).join(''):'<div class="empty">표시할 항목이 없습니다.<br>아래 버튼으로 고정지출을 추가하세요.</div>';
+motion.moveRows(list,before);
+}
+function render(){window.dispatchEvent(new Event("fixed-expenses-changed"));const active=expenses.filter(x=>x.active),total=active.reduce((s,x)=>s+x.amount,0);motion.amount($('grandTotal'),total,fmt,hiddenTotal);$('toggleTotal').textContent=hiddenTotal?'금액 보기':'금액 숨기기';$('toggleTotal').setAttribute('aria-pressed',String(hiddenTotal));window.dispatchEvent(new CustomEvent('fixed-money-visibility',{detail:{hidden:hiddenTotal}}));$('totalCount').textContent=`지출 중 ${active.length}개 · 일시 중지 ${expenses.length-active.length}개`;
 drawChart('homeBankChart','bank');drawChart('bankChart','bank');drawChart('homePurposeChart','purpose');drawChart('purposeChart','purpose');
 drawGroups('homeBanks','bank');drawGroups('banks','bank');drawGroups('homePurposes','purpose');drawGroups('purposes','purpose');
 const allPurposes=['전체',...new Set(expenses.map(x=>x.purpose))],allBanks=['전체',...new Set(expenses.map(x=>x.bank))];
@@ -225,11 +236,31 @@ chips('filters',allPurposes,filter);chips('bankFilters',allBanks,bankFilter);chi
 drawList('expenses',expenses.filter(x=>filter==='전체'||x.purpose===filter),sortBy);
 drawList('bankExpenses',expenses.filter(x=>bankFilter==='전체'||x.bank===bankFilter),bankSort);
 drawList('purposeExpenses',expenses.filter(x=>purposeFilter==='전체'||x.purpose===purposeFilter),purposeSort)}
-function activateTab(id){if(tab!==id)window.v2VisitTab?.(id);closeAppMenu();tab=id;for(const btn of document.querySelectorAll('[data-tab]')){const selected=btn.dataset.tab===id;btn.classList.toggle('active',selected);btn.setAttribute('aria-selected',String(selected));btn.tabIndex=selected?0:-1}for(const panel of document.querySelectorAll('.tab-panel'))panel.classList.toggle('hidden',panel.id!=='tab-'+id);window.scrollTo({top:0,behavior:'instant'})}
+function activateTab(id,gestureDirection){
+ const previous=tab;
+ const direction=gestureDirection??Math.sign(TAB_ORDER.indexOf(id)-TAB_ORDER.indexOf(previous));
+ if(previous!==id)window.v2VisitTab?.(id);
+ closeAppMenu();
+ tab=id;
+ for(const btn of document.querySelectorAll('[data-tab]')){
+  const selected=btn.dataset.tab===id;
+  btn.classList.toggle('active',selected);
+  btn.setAttribute('aria-selected',String(selected));
+  btn.tabIndex=selected?0:-1;
+ }
+ if(previous!==id){
+  const incoming=$('tab-'+id),outgoing=$('tab-'+previous);
+  incoming.classList.remove('hidden');
+  motion.tabPanel(incoming,direction,outgoing);
+  outgoing.classList.add('hidden');
+ }
+ document.querySelector('.tab-indicator').style.translate=(100*TAB_ORDER.indexOf(id))+'% 0';
+ window.scrollTo({top:0,behavior:'instant'});
+}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));
 const menuToggle=document.getElementById('menuToggle'),menuDropdown=document.getElementById('menuDropdown');
-function closeAppMenu(){menuDropdown.classList.add('hidden');menuToggle.setAttribute('aria-expanded','false');window.v2CloseLayer?.('menu')}
-menuToggle.addEventListener('click',e=>{e.stopPropagation();const opening=menuDropdown.classList.contains('hidden');menuDropdown.classList.toggle('hidden',!opening);menuToggle.setAttribute('aria-expanded',String(opening));if(opening)window.v2OpenLayer?.('menu');else window.v2CloseLayer?.('menu');});
+function closeAppMenu(){menuDropdown.classList.add('hidden');menuDropdown.inert=true;menuToggle.setAttribute('aria-expanded','false');window.v2CloseLayer?.('menu')}
+menuToggle.addEventListener('click',e=>{e.stopPropagation();const opening=menuDropdown.classList.contains('hidden');menuDropdown.classList.toggle('hidden',!opening);menuDropdown.inert=!opening;menuToggle.setAttribute('aria-expanded',String(opening));if(opening)window.v2OpenLayer?.('menu');else window.v2CloseLayer?.('menu');});
 menuDropdown.addEventListener('click',e=>{const nav=e.target.closest('[data-menu-tab]');if(nav){activateTab(nav.dataset.menuTab);return;}const action=e.target.closest('[data-menu-action]');if(action){closeAppMenu();const id={export:'exportBtn',import:'importBtn',share:'shareBtn'}[action.dataset.menuAction];if(id)document.getElementById(id).click();}});
 document.addEventListener('click',e=>{if(!e.target.closest('.menu-anchor'))closeAppMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAppMenu();});
@@ -237,8 +268,8 @@ document.querySelectorAll('[data-finance-tab]').forEach(b=>b.addEventListener('c
 document.getElementById('addIncomeBtn').addEventListener('click',()=>{closeAppMenu();window.dispatchEvent(new Event('open-income-chooser'));});
 
 // v2.0.2: deliberate horizontal gestures; retain vertical scrolling and controls.
-const TAB_ORDER=['home','income','bank','purpose','list'];let touchOrigin=null;
-const swipeExcluded=el=>!!el.closest('input,select,textarea,[contenteditable="true"],.filter,.v2-picker,.income-modal,.overlay');
+let touchOrigin=null;
+const swipeExcluded=el=>!!el.closest('input,select,textarea,.expense-drag,[contenteditable="true"],.filter,.v2-picker,.income-modal,.overlay');
 for(const panel of document.querySelectorAll('.tab-panel')){
  panel.addEventListener('touchstart',e=>{
   if(e.touches.length!==1||swipeExcluded(e.target)||window.v2AnyLayerOpen?.()){touchOrigin=null;return;}
@@ -252,7 +283,7 @@ for(const panel of document.querySelectorAll('.tab-panel')){
   // On the last tab: left -> home, right -> purpose.
   const idx=TAB_ORDER.indexOf(tab);
   const next=idx<0?null:TAB_ORDER[(idx+(dx<0?1:-1)+TAB_ORDER.length)%TAB_ORDER.length];
-  if(next&&next!==tab){activateTab(next);const active=document.getElementById('tab-'+next);active?.classList.add(dx<0?'slide-from-right':'slide-from-left');active?.addEventListener('animationend',()=>{active.classList.remove('slide-from-right','slide-from-left')},{once:true});}
+  if(next&&next!==tab)activateTab(next,dx<0?1:-1);
  },{passive:true});
  panel.addEventListener('touchcancel',()=>{touchOrigin=null},{passive:true});
 }
@@ -271,13 +302,68 @@ $('shareBtn').addEventListener('click',async()=>{
 function show(item){window.v2OpenLayer?.('expense');editing=item?item.id:null;$('formTitle').textContent=item?'고정지출 수정':'고정지출 추가';$('expenseForm').reset();$('title').value=item?.title||'';$('bank').value=item?.bank||'';$('purpose').value=item?.purpose||'주거';$('amount').value=item?.amount||'';$('day').value=item?.day||1;$('active').checked=item?item.active:true;$('overlay').classList.add('open');window.v2ResetInputs?.();$('title').focus()}
 function hide(){$('overlay').classList.remove('open');editing=null;window.v2CloseLayer?.('expense')}
 $('expenseForm').addEventListener('submit',e=>{e.preventDefault();const item={id:editing||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())+Math.random()),title:$('title').value.trim(),bank:$('bank').value.trim(),purpose:$('purpose').value,amount:Number($('amount').value),day:Number($('day').value),active:$('active').checked};if(!item.title||!item.bank||!Number.isSafeInteger(item.amount)||item.amount<=0||!Number.isInteger(item.day)||item.day<1||item.day>31){alert('입력한 내용을 확인하세요.');return}const prior=[...expenses];if(editing)expenses=expenses.map(x=>x.id===editing?item:x);else expenses.push(item);if(!save()){expenses=prior;return}hide();render()});
-for(const id of ['expenses','bankExpenses','purposeExpenses'])$(id).addEventListener('click',e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit){const item=expenses.find(x=>x.id===edit.dataset.edit);if(item)show(item)}if(del){const item=expenses.find(x=>x.id===del.dataset.delete);if(item&&confirm(`'${item.title}' 항목을 삭제할까요?`)){const prior=[...expenses];expenses=expenses.filter(x=>x.id!==item.id);if(!save())expenses=prior;render()}}});
+function deleteExpense(item,list){
+ const index=expenses.indexOf(item),previousId=expenses[index-1]?.id,nextId=expenses[index+1]?.id;
+ const prior=expenses;
+ expenses=prior.filter(x=>x!==item);
+ if(!save()){expenses=prior;return;}
+ render();
+ motion.offerUndo('고정지출을 삭제했습니다.',()=>{
+  if(expenses.some(x=>x.id===item.id))return true;
+  const current=expenses;
+  expenses=motion.restorePosition(current,item,nextId,previousId,index);
+  if(!save()){expenses=current;return false;}
+  render();
+  return true;
+ },()=>[...list.querySelectorAll('[data-row]')].find(row=>row.dataset.row===item.id)?.querySelector('[data-delete]')?.focus());
+}
+for(const id of ['expenses','bankExpenses','purposeExpenses']){
+ const list=$(id);
+ list.addEventListener('click',e=>{
+  const toggle=e.target.closest('.exp-title-toggle');
+  if(toggle){
+   const itemId=toggle.closest('[data-row]').dataset.row;
+   const expanded=toggle.getAttribute('aria-expanded')==='true';
+   if(expanded)collapsedExpenses.add(itemId);else collapsedExpenses.delete(itemId);
+   toggle.setAttribute('aria-expanded',String(!expanded));
+   toggle.nextElementSibling.inert=expanded;
+   return;
+  }
+  const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
+  if(edit){const item=expenses.find(x=>x.id===edit.dataset.edit);if(item)show(item);}
+  if(del){
+   const item=expenses.find(x=>x.id===del.dataset.delete);
+   if(item&&confirm(`'${item.title}' 항목을 삭제할까요?`))deleteExpense(item,list);
+  }
+ });
+}
+motion.reorderList($('expenses'),(ids,focusId)=>{
+ if(ids&&ids.length===expenses.length&&sortBy==='manual'&&filter==='전체'){
+  const items=new Map(expenses.map(item=>[item.id,item]));
+  if(items.size===ids.length&&new Set(ids).size===ids.length&&ids.every(id=>items.has(id))){
+   const prior=expenses;
+   expenses=ids.map(id=>items.get(id));
+   if(!save())expenses=prior;
+  }
+ }
+ drawList('expenses',expenses.filter(x=>filter==='전체'||x.purpose===filter),sortBy);
+ if(focusId)[...$('expenses').querySelectorAll('[data-row]')].find(row=>row.dataset.row===focusId)?.querySelector('.expense-drag')?.focus();
+});
+window.addEventListener('storage',event=>{
+ if(event.key!==KEY&&event.key!==null)return;
+ motion.clearUndo();
+ load();
+ render();
+});
 for(const [id,setting] of [['filters','purposeGeneral'],['bankFilters','bank'],['purposeFilters','purpose']])$(id).addEventListener('click',e=>{const el=e.target.closest('[data-filter]');if(!el)return;if(setting==='bank')bankFilter=el.dataset.filter;else if(setting==='purpose')purposeFilter=el.dataset.filter;else filter=el.dataset.filter;render()});
-for(const [id,setting] of [['sortSelect','general'],['bankSortSelect','bank'],['purposeSortSelect','purpose']])$(id).addEventListener('change',e=>{if(setting==='bank')bankSort=e.target.value;else if(setting==='purpose')purposeSort=e.target.value;else sortBy=e.target.value;render()});
+for(const [id,setting] of [['sortSelect','general'],['bankSortSelect','bank'],['purposeSortSelect','purpose']])$(id).addEventListener('change',e=>{if(setting==='bank')bankSort=e.target.value;else if(setting==='purpose')purposeSort=e.target.value;else {
+ sortBy=e.target.value;
+ try{localStorage.setItem(MANUAL_SORT_KEY,String(sortBy==='manual'));}catch{}
+}render()});
 $('toggleTotal').onclick=()=>{hiddenTotal=!hiddenTotal;try{localStorage.setItem(HIDE_KEY,String(hiddenTotal))}catch{}render()};
 $('addBtn').onclick=()=>show();$('closeBtn').onclick=hide;$('cancelBtn').onclick=hide;$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'fixed-expenses',version:1,exportedAt:new Date().toISOString(),expenses,...(window.incomeBackupPayload?.()||{})},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='고정지출_백업_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text());if(obj.app!=='fixed-expenses'||obj.version!==1||!Array.isArray(obj.expenses)||!obj.expenses.every(valid))throw Error('지원하지 않는 파일 형식입니다.');window.validateIncomeBackup?.(obj);if(!confirm(`백업된 ${obj.expenses.length}개 지출 항목으로 현재 데이터를 교체할까요?${obj.incomeData?' 수입 내역도 함께 복원합니다.':' 수입 내역은 변경하지 않습니다.'}`))return;const prior=[...expenses];expenses=obj.expenses;if(!save()){expenses=prior;return}filter='전체';bankFilter='전체';purposeFilter='전체';window.importIncomeBackup?.(obj);render();alert('백업을 불러왔습니다.')}catch(err){alert('백업 파일을 읽지 못했습니다: '+err.message)}finally{e.target.value=''}};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text());if(obj.app!=='fixed-expenses'||obj.version!==1||!Array.isArray(obj.expenses)||!obj.expenses.every(valid))throw Error('지원하지 않는 파일 형식입니다.');window.validateIncomeBackup?.(obj);if(!confirm(`백업된 ${obj.expenses.length}개 지출 항목으로 현재 데이터를 교체할까요?${obj.incomeData?' 수입 내역도 함께 복원합니다.':' 수입 내역은 변경하지 않습니다.'}`))return;const prior=[...expenses];expenses=obj.expenses;if(!save()){expenses=prior;return}motion.clearUndo();filter='전체';bankFilter='전체';purposeFilter='전체';window.importIncomeBackup?.(obj);render();alert('백업을 불러왔습니다.')}catch(err){alert('백업 파일을 읽지 못했습니다: '+err.message)}finally{e.target.value=''}};
 load();render();activateTab('home');})();
 // Online version check and service-worker update notification.
 (()=>{'use strict';const APP_VERSION='2.0.2';let pendingWorker=null,latestVersion=null;const $=id=>document.getElementById(id);function showUpdate(label){$('updateMessage').textContent=label;$('updateBanner').classList.remove('hidden')}
